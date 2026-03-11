@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartCRM — Intelligent Client Platform</title>
+  <meta name="description" content="A complete Smart Client Relationship Management Platform with workflow automation, document vault, and AI-powered insights."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles/main.css"/>
+  <script>
+    // Route Protection
+    if (localStorage.getItem('smartcrm_auth') !== 'true') {
+      window.location.replace('login.html');
+    }
+  </script>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon"><img src="assets/logo.png" alt="SmartCRM" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; display: block;" /></div>
+          <div class="logo-text">
+            <span class="logo-name">SmartCRM</span>
+            <span class="logo-tagline">Workflow Edition</span>
+          </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">&#9776;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a href="#dashboard" class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">MANAGEMENT</div>
+        <a href="#clients" class="nav-item" data-page="clients">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">Clients</span>
+          <span class="nav-badge" id="badge-clients"></span>
+        </a>
+        <a href="#documents" class="nav-item" data-page="documents">
+          <span class="nav-icon">📁</span>
+          <span class="nav-label">Documents</span>
+        </a>
+        <a href="#followups" class="nav-item" data-page="followups">
+          <span class="nav-icon">🔔</span>
+          <span class="nav-label">Follow-ups</span>
+          <span class="nav-badge" id="badge-followups"></span>
+        </a>
+
+        <div class="nav-section-label">INTELLIGENCE</div>
+        <a href="#insights" class="nav-item" data-page="insights">
+          <span class="nav-icon">🧠</span>
+          <span class="nav-label">Smart Insights</span>
+        </a>
+        <a href="#timeline" class="nav-item" data-page="timeline">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Timeline</span>
+        </a>
+
+        <div class="nav-section-label">AUTOMATION</div>
+        <a href="#workflows" class="nav-item" data-page="workflows">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Workflows</span>
+          <span class="nav-badge accent" id="badge-workflows"></span>
+        </a>
+        <a href="#notifications" class="nav-item" data-page="notifications">
+          <span class="nav-icon">🔔</span>
+          <span class="nav-label">Notifications</span>
+          <span class="nav-badge red" id="badge-notifications"></span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar">M</div>
+          <div class="user-info" style="flex: 1; min-width: 0;">
+            <span class="user-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">CRM Manager</span>
+            <span class="user-role" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">Administrator</span>
+          </div>
+          <button id="logout-btn" title="Sign Out" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:1.1rem; padding:4px;">
+            ⎋
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="page-subtitle">Welcome back! Here's your business overview.</p>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search clients..." class="search-input"/>
+          </div>
+          <button class="icon-btn notification-btn" id="notif-btn" title="Notifications">
+            🔔 <span class="notif-count" id="notif-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Views -->
+      <div class="page-container">
+
+        <!-- ========== DASHBOARD ========== -->
+        <div class="page" id="page-dashboard">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Clients</h3>
+                <a href="#clients" class="btn btn-sm btn-ghost">View All →</a>
+              </div>
+              <div id="recent-clients-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Upcoming Follow-ups</h3>
+                <a href="#followups" class="btn btn-sm btn-ghost">View All →</a>
+              </div>
+              <div id="upcoming-followups-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Active Workflows</h3>
+                <a href="#workflows" class="btn btn-sm btn-ghost">Manage →</a>
+              </div>
+              <div id="active-workflows-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Activity</h3>
+              </div>
+              <div id="recent-activity-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== CLIENTS ========== -->
+        <div class="page hidden" id="page-clients">
+          <div class="page-actions">
+            <div class="filter-bar">
+              <select id="filter-status" class="form-select sm">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <select id="filter-priority" class="form-select sm">
+                <option value="">All Priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="file" id="import-csv-file" accept=".csv" style="display: none;" />
+              <button class="btn btn-ghost" id="import-csv-btn">📥 Import CSV</button>
+              <button class="btn btn-primary" id="add-client-btn">+ Add Client</button>
+            </div>
+          </div>
+          <div class="card">
+            <div id="clients-table-container"></div>
+          </div>
+        </div>
+
+        <!-- ========== DOCUMENTS ========== -->
+        <div class="page hidden" id="page-documents">
+          <div class="page-actions">
+            <select id="doc-client-filter" class="form-select">
+              <option value="">All Clients</option>
+            </select>
+            <button class="btn btn-primary" id="add-doc-btn">+ Add Document</button>
+          </div>
+          <div id="documents-grid"></div>
+        </div>
+
+        <!-- ========== FOLLOW-UPS ========== -->
+        <div class="page hidden" id="page-followups">
+          <div class="page-actions">
+            <div class="filter-bar">
+              <select id="fu-status-filter" class="form-select sm">
+                <option value="">All</option>
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="add-followup-btn">+ New Follow-up</button>
+          </div>
+          <div class="card">
+            <div id="followups-list"></div>
+          </div>
+        </div>
+
+        <!-- ========== INSIGHTS ========== -->
+        <div class="page hidden" id="page-insights">
+          <div id="insights-content"></div>
+        </div>
+
+        <!-- ========== TIMELINE ========== -->
+        <div class="page hidden" id="page-timeline">
+          <div class="page-actions">
+            <select id="timeline-client-filter" class="form-select">
+              <option value="">All Clients</option>
+            </select>
+          </div>
+          <div id="timeline-content"></div>
+        </div>
+
+        <!-- ========== WORKFLOWS ========== -->
+        <div class="page hidden" id="page-workflows">
+          <div class="workflow-page-layout">
+            <div class="workflow-sidebar-panel">
+              <div class="card">
+                <div class="card-header">
+                  <h3>⚙️ Workflow Rules</h3>
+                  <button class="btn btn-primary btn-sm" id="new-workflow-btn">+ New</button>
+                </div>
+                <div id="workflow-list"></div>
+              </div>
+              <div class="card mt-4">
+                <div class="card-header">
+                  <h3>📋 Execution Log</h3>
+                </div>
+                <div id="workflow-log-list"></div>
+              </div>
+            </div>
+            <div class="workflow-builder-panel">
+              <div class="card" id="workflow-builder-card">
+                <div class="card-header">
+                  <h3 id="builder-title">🛠️ Workflow Builder</h3>
+                </div>
+                <div id="workflow-builder-form">
+                  <div class="builder-empty-state">
+                    <div class="empty-icon">⚙️</div>
+                    <p>Select a workflow to edit or create a new one</p>
+                    <button class="btn btn-primary" id="new-workflow-btn2">+ Create New Workflow</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== NOTIFICATIONS ========== -->
+        <div class="page hidden" id="page-notifications">
+          <div class="page-actions">
+            <button class="btn btn-ghost" id="mark-all-read-btn">Mark All Read</button>
+            <button class="btn btn-danger-ghost" id="clear-notifications-btn">Clear All</button>
+          </div>
+          <div class="card">
+            <div id="notifications-list"></div>
+          </div>
+        </div>
+
+      </div><!-- /page-container -->
+    </main>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Client Modal -->
+  <div class="modal-overlay hidden" id="client-modal-overlay">
+    <div class="modal" id="client-modal">
+      <div class="modal-header">
+        <h2 id="client-modal-title">Add New Client</h2>
+        <button class="modal-close" id="client-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="client-form">
+          <input type="hidden" id="client-id"/>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="client-name" class="form-input" placeholder="John Smith" required/>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="client-email" class="form-input" placeholder="john@example.com"/>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="client-phone" class="form-input" placeholder="+1 555 0000"/>
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input type="text" id="client-company" class="form-input" placeholder="ACME Corp"/>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="client-status" class="form-select">
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="client-priority" class="form-select">
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>Notes</label>
+              <textarea id="client-notes" class="form-input" rows="3" placeholder="Client notes..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="client-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="client-modal-save">Save Client</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Modal -->
+  <div class="modal-overlay hidden" id="doc-modal-overlay">
+    <div class="modal" id="doc-modal">
+      <div class="modal-header">
+        <h2 id="doc-modal-title">Add Document</h2>
+        <button class="modal-close" id="doc-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="doc-form">
+          <input type="hidden" id="doc-id"/>
+          <div class="form-group">
+            <label>Client *</label>
+            <select id="doc-client-id" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label>Document Name *</label>
+            <input type="text" id="doc-name" class="form-input" placeholder="Passport, ID, Contract..." required/>
+          </div>
+          <div class="form-group">
+            <label>Document Type</label>
+            <select id="doc-type" class="form-select">
+              <option value="identity">Identity</option>
+              <option value="contract">Contract</option>
+              <option value="financial">Financial</option>
+              <option value="legal">Legal</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="doc-status" class="form-select">
+              <option value="pending">Pending / Required</option>
+              <option value="uploaded">Uploaded</option>
+              <option value="verified">Verified</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="doc-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="doc-modal-save">Save Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Follow-up Modal -->
+  <div class="modal-overlay hidden" id="fu-modal-overlay">
+    <div class="modal" id="fu-modal">
+      <div class="modal-header">
+        <h2 id="fu-modal-title">New Follow-up</h2>
+        <button class="modal-close" id="fu-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="fu-form">
+          <input type="hidden" id="fu-id"/>
+          <div class="form-group">
+            <label>Client *</label>
+            <select id="fu-client-id" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label>Due Date *</label>
+            <input type="date" id="fu-due-date" class="form-input" required/>
+          </div>
+          <div class="form-group">
+            <label>Note</label>
+            <textarea id="fu-note" class="form-input" rows="3" placeholder="Reminder details..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="fu-priority" class="form-select">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="fu-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="fu-modal-save">Save Follow-up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Detail Modal -->
+  <div class="modal-overlay hidden" id="client-detail-overlay">
+    <div class="modal modal-lg" id="client-detail-modal">
+      <div class="modal-header">
+        <h2 id="detail-client-name">Client Details</h2>
+        <button class="modal-close" id="client-detail-close">✕</button>
+      </div>
+      <div class="modal-body" id="client-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Workflow Modal -->
+  <div class="modal-overlay hidden" id="wf-modal-overlay">
+    <div class="modal modal-lg" id="wf-modal">
+      <div class="modal-header">
+        <h2 id="wf-modal-title">New Workflow</h2>
+        <button class="modal-close" id="wf-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="wf-form">
+          <input type="hidden" id="wf-id"/>
+          <div class="form-group">
+            <label>Workflow Name *</label>
+            <input type="text" id="wf-name" class="form-input" placeholder="E.g. Document Reminder" required/>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="wf-description" class="form-input" placeholder="What does this workflow do?"/>
+          </div>
+
+          <div class="wf-flow-builder">
+            <div class="wf-step">
+              <div class="wf-step-label">🎯 TRIGGER — When this happens</div>
+              <select id="wf-trigger" class="form-select" required>
+                <option value="">Select trigger...</option>
+                <option value="client_created">Client Created</option>
+                <option value="document_uploaded">Document Uploaded</option>
+                <option value="followup_completed">Follow-up Completed</option>
+                <option value="followup_overdue">Follow-up Overdue</option>
+                <option value="client_inactive">Client Inactive (30+ days)</option>
+                <option value="all_documents_uploaded">All Documents Uploaded</option>
+              </select>
+            </div>
+            <div class="wf-connector">↓</div>
+            <div class="wf-step">
+              <div class="wf-step-label">🔍 CONDITION — If this is true</div>
+              <select id="wf-condition" class="form-select">
+                <option value="always">Always (no condition)</option>
+                <option value="missing_documents">Has Missing Documents</option>
+                <option value="priority_high">Client is High Priority</option>
+                <option value="priority_not_high">Client is NOT High Priority</option>
+                <option value="status_pending">Client Status is Pending</option>
+                <option value="status_active">Client Status is Active</option>
+                <option value="followup_overdue_3days">Follow-up overdue by 3+ days</option>
+              </select>
+              <input type="text" id="wf-condition-value" class="form-input mt-2" placeholder="Optional: condition value"/>
+            </div>
+            <div class="wf-connector">↓</div>
+            <div class="wf-step">
+              <div class="wf-step-label">⚡ ACTION — Then do this</div>
+              <select id="wf-action" class="form-select" required>
+                <option value="">Select action...</option>
+                <option value="create_reminder">Create Follow-up Reminder</option>
+                <option value="change_status_completed">Change Status → Completed</option>
+                <option value="change_status_active">Change Status → Active</option>
+                <option value="send_notification">Send Notification</option>
+                <option value="mark_high_priority">Mark as High Priority</option>
+                <option value="add_note">Add Automatic Note</option>
+              </select>
+              <input type="number" id="wf-action-delay" class="form-input mt-2" placeholder="Delay in days (for reminders)" min="0" value="0"/>
+              <input type="text" id="wf-action-value" class="form-input mt-2" placeholder="Action message/note text"/>
+            </div>
+          </div>
+
+          <!-- Live Preview -->
+          <div class="wf-preview" id="wf-preview">
+            <div class="wf-preview-label">📋 Preview</div>
+            <div id="wf-preview-text">Fill in the form to see a preview...</div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="wf-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="wf-modal-save">Save Workflow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Agent (Command Center) -->
+  <div class="ai-agent-overlay" id="ai-agent-overlay">
+    <div class="ai-agent-modal" id="ai-agent-modal">
+      <div class="ai-agent-header">
+        <div class="ai-agent-title">
+          <div class="ai-agent-orb"></div>
+          <h2>Smart AI Assistant</h2>
+        </div>
+        <button class="modal-close" id="ai-agent-close">✕</button>
+      </div>
+      <div class="ai-agent-body">
+        <div class="chatbot-messages" id="chatbot-messages">
+          <div class="chat-message bot">Hello! I'm your SmartCRM AI Assistant. How can I help you today? Try asking about your clients, documents, or workflows. Or press <kbd>Cmd/Ctrl + K</kbd> to open me anywhere.</div>
+        </div>
+      </div>
+      <div class="ai-agent-footer">
+        <div class="chatbot-input">
+          <input type="text" id="chatbot-input-field" placeholder="Ask me anything... (Press Enter to send)" autocomplete="off" />
+          <button class="btn btn-primary" id="chatbot-send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Launcher Button -->
+  <button class="ai-launcher-btn" id="chatbot-launcher" title="Open AI Assistant (Ctrl+K)">
+    <span class="ai-sparkle">✨</span> AI
+  </button>
+
+  <!-- JS Modules (load order matters) -->
+  <script src="js/db.js"></script>
+  <script src="js/data-seeds.js"></script>
+  <script src="js/modules/workflow-engine.js"></script>
+  <script src="js/modules/workflow-runner.js"></script>
+  <script src="js/modules/notifications.js"></script>
+  <script src="js/modules/clients.js"></script>
+  <script src="js/modules/documents.js"></script>
+  <script src="js/modules/followups.js"></script>
+  <script src="js/modules/timeline.js"></script>
+  <script src="js/modules/insights.js"></script>
+  <script src="js/modules/ai-assistant.js"></script>
+  <script src="js/modules/workflow-builder.js"></script>
+  <script src="js/modules/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
