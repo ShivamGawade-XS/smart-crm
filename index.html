@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SmartCRM — Intelligent Client Platform</title>
   <meta name="description" content="A complete Smart Client Relationship Management Platform with workflow automation, document vault, and AI-powered insights."/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -80,6 +81,12 @@
           <span class="nav-label">Notifications</span>
           <span class="nav-badge red" id="badge-notifications"></span>
         </a>
+
+        <div class="nav-section-label">SYSTEM</div>
+        <a href="#settings" class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Settings</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -122,6 +129,46 @@
         <!-- ========== DASHBOARD ========== -->
         <div class="page" id="page-dashboard">
           <div class="stats-grid" id="stats-grid"></div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions-bar">
+            <button class="quick-action-btn" onclick="ClientsModule.openModal()">
+              <span class="qa-icon">👤</span><span>Add Client</span>
+            </button>
+            <button class="quick-action-btn" onclick="FollowupsModule.openModal()">
+              <span class="qa-icon">🔔</span><span>New Follow-up</span>
+            </button>
+            <button class="quick-action-btn" onclick="ChatbotModule.toggleWidget()">
+              <span class="qa-icon">🤖</span><span>AI Assistant</span>
+            </button>
+            <button class="quick-action-btn" onclick="App.navigate('workflows')">
+              <span class="qa-icon">⚙️</span><span>Workflows</span>
+            </button>
+            <button class="quick-action-btn" onclick="App.navigate('settings')">
+              <span class="qa-icon">📤</span><span>Export Data</span>
+            </button>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="charts-row">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Client Pipeline</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="pipeline-chart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Follow-up Trend</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="followup-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
           <div class="dashboard-grid">
             <div class="card">
               <div class="card-header">
@@ -170,6 +217,11 @@
                 <option value="medium">Medium</option>
                 <option value="low">Low</option>
               </select>
+              <!-- View Toggle -->
+              <div class="view-toggle" id="view-toggle">
+                <button class="view-btn active" data-view="table" title="Table View">📋</button>
+                <button class="view-btn" data-view="kanban" title="Kanban View">📊</button>
+              </div>
             </div>
             <div style="display: flex; gap: 8px;">
               <input type="file" id="import-csv-file" accept=".csv" style="display: none;" />
@@ -177,9 +229,10 @@
               <button class="btn btn-primary" id="add-client-btn">+ Add Client</button>
             </div>
           </div>
-          <div class="card">
+          <div class="card" id="clients-table-card">
             <div id="clients-table-container"></div>
           </div>
+          <div id="kanban-container" class="hidden"></div>
         </div>
 
         <!-- ========== DOCUMENTS ========== -->
@@ -270,6 +323,11 @@
           <div class="card">
             <div id="notifications-list"></div>
           </div>
+        </div>
+
+        <!-- ========== SETTINGS ========== -->
+        <div class="page hidden" id="page-settings">
+          <div id="settings-content"></div>
         </div>
 
       </div><!-- /page-container -->
@@ -537,6 +595,24 @@
     <span class="ai-sparkle">✨</span> AI
   </button>
 
+  <!-- Notification Drawer (Slide-in) -->
+  <div class="notif-drawer-overlay" id="notif-drawer-overlay">
+    <div class="notif-drawer" id="notif-drawer">
+      <div class="notif-drawer-header">
+        <h3>🔔 Notifications</h3>
+        <button class="modal-close" id="notif-drawer-close">✕</button>
+      </div>
+      <div class="notif-drawer-actions">
+        <button class="btn btn-ghost btn-sm" id="drawer-mark-read">Mark All Read</button>
+        <button class="btn btn-danger-ghost btn-sm" id="drawer-clear">Clear</button>
+      </div>
+      <div class="notif-drawer-body" id="notif-drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
   <!-- JS Modules (load order matters) -->
   <script src="js/db.js"></script>
   <script src="js/data-seeds.js"></script>
@@ -551,6 +627,9 @@
   <script src="js/modules/ai-assistant.js"></script>
   <script src="js/modules/workflow-builder.js"></script>
   <script src="js/modules/chatbot.js"></script>
+  <script src="js/modules/kanban.js"></script>
+  <script src="js/modules/settings.js"></script>
+  <script src="js/modules/keyboard-shortcuts.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
